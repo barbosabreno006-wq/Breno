@@ -57,11 +57,12 @@ video{width:100%;max-height:360px;border-radius:10px;background:#000}
 
   <section id="out" hidden>
     <div class="card"><strong>Prompt de imagem</strong>
-      <textarea id="pi"></textarea><div class="bar"><button class="sec" data-c="pi">Copiar</button></div></div>
+      <textarea id="pi"></textarea><div class="bar"><button class="sec" data-c="pi">Copiar</button><button data-flow="pi">Copiar e abrir no Flow</button></div></div>
     <div class="card"><strong>Prompt de vídeo</strong>
-      <textarea id="pv" style="min-height:160px"></textarea><div class="bar"><button class="sec" data-c="pv">Copiar</button></div></div>
+      <textarea id="pv" style="min-height:160px"></textarea><div class="bar"><button class="sec" data-c="pv">Copiar</button><button data-flow="pv">Copiar e abrir no Flow</button></div></div>
     <div class="card"><strong>Falas em português</strong>
       <div id="fl"></div><div class="bar"><button class="sec" id="cf">Copiar falas</button></div></div>
+    <p class="hint">O Google Flow não tem integração pública: o botão copia o prompt e abre o Flow em outra aba, onde você cola (imagem: aba de imagem; vídeo: modo "Frames para vídeo" ou texto para vídeo, colando as falas no prompt).</p>
   </section>
 </main>
 <div id="toast">Copiado!</div>
@@ -118,6 +119,11 @@ $('go').onclick=async()=>{
   $('go').disabled=false;
 };
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>copiar($(b.dataset.c).value));
+document.querySelectorAll('[data-flow]').forEach(b=>b.onclick=()=>{
+  copiar($(b.dataset.flow).value);
+  window.open('https://labs.google/fx/tools/flow','_blank','noopener');
+  toast('Copiado! Cole no Flow (Ctrl+V)');
+});
 $('cf').onclick=()=>copiar(falasPt.map(f=>`${f.personagem}: ${f.fala}`).join('\n'));
 </script>
 </body>
