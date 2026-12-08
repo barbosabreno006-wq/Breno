@@ -63,8 +63,19 @@ As falas devem estar em português do Brasil, traduzidas/adaptadas das originais
   try { json(res, 200, JSON.parse(m[0])); } catch { json(res, 502, { erro: 'JSON inválido na resposta.' }); }
 }
 
+const SENHA = process.env.SITE_PASSWORD;
+if (!SENHA) console.warn('AVISO: defina SITE_PASSWORD para proteger o site (sem senha, qualquer pessoa gasta seus créditos).');
+function autorizado(req) {
+  if (!SENHA) return true;
+  const m = /^Basic (.+)$/.exec(req.headers.authorization || '');
+  if (!m) return false;
+  const senha = Buffer.from(m[1], 'base64').toString().split(':').slice(1).join(':');
+  return senha === SENHA;
+}
+
 http.createServer(async (req, res) => {
   try {
+    if (!autorizado(req)) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Shorts Studio"' }); return res.end('Senha necessária'); }
     if (req.method === 'POST' && req.url === '/api/analisar') return await analisar(req, res);
     if (req.method === 'POST' && req.url === '/api/transcrever') return await transcrever(req, res);
     let p = req.url.split('?')[0]; if (p === '/') p = '/index.html';
