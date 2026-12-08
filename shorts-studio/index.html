@@ -8,24 +8,25 @@
 :root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--txt:#e8eaf0;--mut:#9aa3b2;--acc:#7c5cff;--acc2:#22d3ee}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,Arial,sans-serif}
-header{padding:24px 16px 8px;max-width:1000px;margin:auto}
+header,main{max-width:900px;margin:auto;padding:16px}
 h1{margin:0;font-size:1.6rem;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
 header p{color:var(--mut);margin:.3rem 0 0}
-main{max-width:1000px;margin:auto;padding:16px}
+a{color:var(--acc2)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 label{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}
-input,select,textarea{width:100%;background:#0f1115;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
-textarea{min-height:70px;resize:vertical}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+input,textarea{width:100%;background:#0f1115;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+textarea{min-height:90px;resize:vertical}
 button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
 button.sec{background:#2a2f3a}
-button:hover{filter:brightness(1.15)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.scene{display:grid;grid-template-columns:90px 1fr;gap:14px}
-.thumb{aspect-ratio:9/16;border-radius:10px;background:linear-gradient(160deg,var(--acc),#0b3b4a);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.4rem}
-.scene h3{margin:0 0 4px;font-size:1rem}
-.tag{font-size:.75rem;color:var(--acc2)}
+button:disabled{opacity:.5;cursor:wait}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+video{width:100%;max-height:360px;border-radius:10px;background:#000}
+.frames{display:flex;gap:6px;overflow-x:auto;margin-top:10px}
+.frames img{height:90px;border-radius:6px}
 .hint{color:var(--mut);font-size:.85rem}
+.err{color:#ff7b7b}
+.fala{padding:8px 0;border-bottom:1px solid var(--line)}
+.fala b{color:var(--acc2)}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#22c55e;color:#04210f;padding:8px 16px;border-radius:20px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}
 #toast.on{opacity:1}
 </style>
@@ -33,98 +34,91 @@ button:hover{filter:brightness(1.15)}
 <body>
 <header>
   <h1>Shorts Studio</h1>
-  <p>Planeje seu Short/Reels/TikTok: roteiro em cenas + prompts de imagem e vídeo prontos (9:16).</p>
+  <p>Envie um vídeo de exemplo e receba o prompt de imagem, o prompt de vídeo e as falas em português. · <a href="planejador.html">Planejador de cenas</a></p>
 </header>
 <main>
   <section class="card">
-    <label>Tema do vídeo</label>
-    <input id="tema" placeholder="Ex.: 3 curiosidades sobre o oceano profundo">
-    <div class="row">
-      <div><label>Estilo visual</label>
-        <select id="estilo">
-          <option>cinematográfico realista</option>
-          <option>desenho animado 3D estilo Pixar</option>
-          <option>anime</option>
-          <option>ilustração flat colorida</option>
-          <option>sombrio e misterioso (dark)</option>
-          <option>vintage anos 80</option>
-        </select></div>
-      <div><label>Nº de cenas</label><input id="n" type="number" min="2" max="12" value="5"></div>
-      <div><label>Duração por cena (s)</label><input id="dur" type="number" min="2" max="15" value="5"></div>
-      <div><label>Idioma da narração</label>
-        <select id="lang"><option>português do Brasil</option><option>English</option><option>español</option></select></div>
+    <label>Vídeo de exemplo</label>
+    <input id="arq" type="file" accept="video/*">
+    <video id="vid" controls playsinline hidden></video>
+    <div id="frames" class="frames"></div>
+
+    <label>Falas do vídeo original (opcional — se vazio, tento transcrever o áudio ou crio falas novas)</label>
+    <textarea id="falas" placeholder="Cole aqui as falas, em qualquer idioma"></textarea>
+    <label>Ajuste de estilo (opcional)</label>
+    <input id="estilo" placeholder="Ex.: mais engraçado, estilo desenho 3D, cenário na praia">
+
+    <div class="bar">
+      <button id="go" disabled>Gerar prompts</button>
+      <button id="trans" class="sec" disabled>Transcrever áudio do vídeo</button>
     </div>
-    <label>Pontos principais (um por linha, opcional — vira a narração de cada cena)</label>
-    <textarea id="pontos" placeholder="Um por linha. Se vazio, uso modelos que você edita depois."></textarea>
-    <div class="bar"><button id="gerar">Gerar cenas</button></div>
+    <p id="msg" class="hint"></p>
   </section>
 
   <section id="out" hidden>
-    <div class="card">
-      <strong id="resumo"></strong>
-      <div class="bar">
-        <button id="cpAll" class="sec">Copiar todos os prompts</button>
-        <button id="cpNarr" class="sec">Copiar narração completa</button>
-        <button id="json" class="sec">Baixar JSON</button>
-      </div>
-      <p class="hint">Dica: cole a narração em um gerador de voz e os prompts em um gerador de imagem/vídeo (mantenha 9:16). Tudo é editável abaixo.</p>
-    </div>
-    <div id="cenas"></div>
+    <div class="card"><strong>Prompt de imagem</strong>
+      <textarea id="pi"></textarea><div class="bar"><button class="sec" data-c="pi">Copiar</button></div></div>
+    <div class="card"><strong>Prompt de vídeo</strong>
+      <textarea id="pv" style="min-height:160px"></textarea><div class="bar"><button class="sec" data-c="pv">Copiar</button></div></div>
+    <div class="card"><strong>Falas em português</strong>
+      <div id="fl"></div><div class="bar"><button class="sec" id="cf">Copiar falas</button></div></div>
   </section>
 </main>
 <div id="toast">Copiado!</div>
 <script>
 const $=id=>document.getElementById(id);
-let cenas=[];
+let arquivo=null,frames=[],falasPt=[];
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1200)};
-const copy=async txt=>{try{await navigator.clipboard.writeText(txt);toast('Copiado!')}catch(e){prompt('Copie:',txt)}};
-const papeis=['Gancho: pare o scroll nos primeiros 2 segundos','Desenvolvimento','Desenvolvimento','Virada / surpresa','Fechamento com chamada para ação (curta, siga, comente)'];
+const copiar=async t=>{try{await navigator.clipboard.writeText(t);toast('Copiado!')}catch{prompt('Copie:',t)}};
+const msg=(t,erro)=>{$('msg').textContent=t;$('msg').className=erro?'err':'hint'};
 
-function gerar(){
-  const tema=$('tema').value.trim();
-  if(!tema){toast('Digite um tema');return}
-  const n=Math.max(2,Math.min(12,+$('n').value||5));
-  const pts=$('pontos').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  cenas=[];
-  for(let i=0;i<n;i++){
-    const papel=i===0?papeis[0]:i===n-1?papeis[4]:i===n-2&&n>3?papeis[3]:papeis[1];
-    const narr=pts[i]||(i===0?`Você sabia disso sobre ${tema}?`:i===n-1?`Gostou? Segue para ver mais sobre ${tema}!`:`[Escreva aqui o ponto ${i} sobre ${tema}]`);
-    cenas.push({n:i+1,papel,narracao:narr,
-      imagem:`${narr.replace(/^\[|\]$/g,'')} — cena ${i+1} de um vídeo sobre ${tema}`,
-      movimento:i%2?'zoom out lento':'zoom in lento'});
-  }
-  render();$('out').hidden=false;
-  $('out').scrollIntoView({behavior:'smooth'});
-}
-function promptDe(c){
-  const e=$('estilo').value;
-  return `Vertical 9:16, estilo ${e}. ${c.imagem}. Composição centralizada, iluminação marcante, alta qualidade, sem texto na imagem. Movimento de câmera: ${c.movimento}. Duração ${$('dur').value}s.`;
-}
-function render(){
-  const total=cenas.length*(+$('dur').value||5);
-  $('resumo').textContent=`${cenas.length} cenas · ~${total}s de vídeo`;
-  $('cenas').innerHTML='';
-  cenas.forEach((c,i)=>{
-    const d=document.createElement('div');d.className='card scene';
-    d.innerHTML=`<div class="thumb">${c.n}</div><div>
-      <h3>Cena ${c.n} <span class="tag">${c.papel}</span></h3>
-      <label>Narração</label><textarea data-k="narracao">${c.narracao}</textarea>
-      <label>Descrição da imagem</label><textarea data-k="imagem">${c.imagem}</textarea>
-      <div class="bar"><button class="sec" data-a="p">Copiar prompt</button><button class="sec" data-a="n">Copiar narração</button></div></div>`;
-    d.querySelectorAll('textarea').forEach(t=>t.oninput=()=>{cenas[i][t.dataset.k]=t.value});
-    d.querySelector('[data-a=p]').onclick=()=>copy(promptDe(cenas[i]));
-    d.querySelector('[data-a=n]').onclick=()=>copy(cenas[i].narracao);
-    $('cenas').appendChild(d);
+// Extrai alguns quadros do vídeo, no próprio navegador
+function extrair(video,n=6){
+  return new Promise(ok=>{
+    const c=document.createElement('canvas'),ctx=c.getContext('2d'),out=[];
+    const esc=Math.min(1,640/video.videoWidth);
+    c.width=Math.round(video.videoWidth*esc);c.height=Math.round(video.videoHeight*esc);
+    const d=video.duration,tempos=Array.from({length:n},(_,i)=>d*(i+.5)/n);
+    let i=0;
+    video.onseeked=()=>{ctx.drawImage(video,0,0,c.width,c.height);out.push(c.toDataURL('image/jpeg',.7));
+      if(++i<tempos.length)video.currentTime=tempos[i];else{video.onseeked=null;ok(out)}};
+    video.currentTime=tempos[0];
   });
 }
-$('gerar').onclick=gerar;
-$('cpAll').onclick=()=>copy(cenas.map(c=>`CENA ${c.n}:\n${promptDe(c)}`).join('\n\n'));
-$('cpNarr').onclick=()=>copy(cenas.map(c=>c.narracao).join(' '));
-$('json').onclick=()=>{
-  const data={tema:$('tema').value,estilo:$('estilo').value,idioma:$('lang').value,cenas:cenas.map(c=>({...c,prompt:promptDe(c)}))};
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-  a.download='short.json';a.click();
+$('arq').onchange=async e=>{
+  arquivo=e.target.files[0];if(!arquivo)return;
+  const v=$('vid');v.src=URL.createObjectURL(arquivo);v.hidden=false;
+  msg('Lendo o vídeo…');
+  await new Promise(r=>v.onloadeddata=r);
+  frames=await extrair(v);
+  $('frames').innerHTML=frames.map(f=>`<img src="${f}">`).join('');
+  $('go').disabled=false;$('trans').disabled=false;msg(`${frames.length} quadros extraídos. Pode gerar.`);
 };
+async function api(url,opts){
+  const r=await fetch(url,opts),d=await r.json().catch(()=>({erro:'Resposta inválida do servidor'}));
+  if(!r.ok)throw new Error(d.erro||r.status);return d;
+}
+$('trans').onclick=async()=>{
+  $('trans').disabled=true;msg('Transcrevendo áudio…');
+  try{const d=await api('/api/transcrever',{method:'POST',body:arquivo});
+    $('falas').value=d.texto;msg(d.texto?'Transcrição pronta.':'Nenhuma fala detectada.')}
+  catch(e){msg(e.message,1)}$('trans').disabled=false;
+};
+$('go').onclick=async()=>{
+  $('go').disabled=true;msg('Analisando o vídeo… (pode levar ~30s)');
+  try{
+    const d=await api('/api/analisar',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({frames,falas:$('falas').value,estilo:$('estilo').value})});
+    $('pi').value=d.prompt_imagem||'';$('pv').value=d.prompt_video||'';
+    falasPt=d.falas_pt||[];
+    $('fl').innerHTML=falasPt.map(f=>`<div class="fala"><b></b> <span></span></div>`).join('');
+    [...$('fl').children].forEach((el,i)=>{el.children[0].textContent=falasPt[i].personagem+':';el.children[1].textContent=falasPt[i].fala});
+    $('out').hidden=false;msg('Pronto!');$('out').scrollIntoView({behavior:'smooth'});
+  }catch(e){msg(e.message,1)}
+  $('go').disabled=false;
+};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>copiar($(b.dataset.c).value));
+$('cf').onclick=()=>copiar(falasPt.map(f=>`${f.personagem}: ${f.fala}`).join('\n'));
 </script>
 </body>
 </html>
