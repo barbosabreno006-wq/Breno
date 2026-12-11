@@ -1,0 +1,11 @@
+Coloque aqui as fotos dos perfumes, com o nome igual ao "slug" do produto + .jpg
+Exemplos:
+  lattafa-khamrah.jpg
+  lattafa-asad.jpg
+  lattafa-yara.jpg
+  afnan-9pm.jpg
+  armaf-club-de-nuit-intense-man.jpg
+  afnan-turathi-blue.jpg
+(lista completa de slugs em src/data/products.js)
+Use fotos que você tenha direito de usar (suas próprias ou liberadas pelo fornecedor).
+Recomendado: fundo transparente/escuro ou branco, proporção 4:5, até 200 KB.

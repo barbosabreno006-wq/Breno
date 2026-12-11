@@ -26,3 +26,6 @@ npm run build    # produção (pasta dist/)
 5. **Dados reais**: preços, avaliações, estoque e textos são DEMONSTRATIVOS. Confirme autenticidade e procedência dos produtos antes de vender.
 6. **Frete por CEP**: hoje é valor fixo (grátis acima de R$ 299); integre Correios/Melhor Envio.
 7. Textos legais (trocas, privacidade) são modelos: revise antes de publicar.
+
+## Fotos dos perfumes
+Coloque `public/produtos/<slug>.jpg` (slug em `src/data/products.js`). Sem o arquivo, o site mostra a ilustração.
