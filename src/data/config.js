@@ -2,7 +2,7 @@
 export const STORE = {
   name: 'Arabian Essence',
   // Número no formato internacional, sem + ou espaços. Ex.: 5511999999999
-  whatsappNumber: import.meta.env.VITE_WHATSAPP_NUMBER || '5500000000000',
+  whatsappNumber: import.meta.env.VITE_WHATSAPP_NUMBER || '5511949345191',
   whatsappMessage: 'Olá! Gostaria de saber quais perfumes árabes estão disponíveis na Arabian Essence.',
   email: 'contato@arabianessence.example',
   instagram: '@arabianessence',
