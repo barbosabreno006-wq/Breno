@@ -1,4 +1,7 @@
 /**
+ * MODO ATUAL: o pagamento é concluído pelo WhatsApp (venda assistida).
+ * O código abaixo fica como estrutura para uma integração futura.
+ *
  * INTEGRAÇÃO DE PAGAMENTOS — ESTRUTURA PREPARADA (Mercado Pago, Pix, Cartão)
  *
  * IMPORTANTE: nenhum pagamento real é processado neste projeto.
@@ -22,9 +25,8 @@ const API_URL = import.meta.env.VITE_API_URL || ''
 export const MP_PUBLIC_KEY = import.meta.env.VITE_MP_PUBLIC_KEY || ''
 
 export const PAYMENT_METHODS = [
-  { id: 'pix', label: 'Pix', hint: 'Aprovação imediata • 5% de desconto' },
-  { id: 'card', label: 'Cartão de crédito', hint: 'Em até 6x • via Mercado Pago' },
-  { id: 'mercadopago', label: 'Mercado Pago', hint: 'Pague com sua conta ou outros meios' },
+  { id: 'pix', label: 'Pix', hint: 'Chave enviada pelo WhatsApp • 5% de desconto' },
+  { id: 'card', label: 'Cartão de crédito', hint: 'Link de pagamento enviado pelo WhatsApp • até 6x' },
 ]
 
 export const isPaymentConfigured = () => Boolean(API_URL && MP_PUBLIC_KEY)

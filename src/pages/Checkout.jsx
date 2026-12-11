@@ -99,7 +99,7 @@ export default function Checkout() {
               <label><span className="text-[11px] tracking-widest uppercase text-white/60">UF</span>
                 <select data-err={errors.state ? 1 : 0} value={f.state} onChange={set('state')} className={`field mt-1 ${errors.state ? 'err' : ''}`}><option value="">--</option>{UF.map((u) => <option key={u}>{u}</option>)}</select><E k="state" /></label></div>
           </fieldset>
-          <fieldset><legend className="font-serif text-2xl mb-3"><span className="text-gold">3.</span> Forma de pagamento</legend>
+          <fieldset><legend className="font-serif text-2xl mb-3"><span className="text-gold">3.</span> Forma de pagamento preferida</legend>
             <div className="space-y-2">
               {PAYMENT_METHODS.map((m) => (
                 <label key={m.id} className={`flex items-center gap-3 p-4 border cursor-pointer transition ${method === m.id ? 'border-gold bg-gold/10' : 'border-white/15 hover:border-gold/50'}`}>
@@ -109,7 +109,7 @@ export default function Checkout() {
                 </label>
               ))}
             </div>
-            <p className="text-xs text-white/50 mt-3 border border-white/10 p-3">Pagamentos reais ainda não estão ativos. Ao finalizar, seu pedido é registrado e você poderá enviá-lo ao atendimento pelo WhatsApp para concluir o pagamento.</p>
+            <p className="text-xs text-white/50 mt-3 border border-white/10 p-3">O pagamento é concluído pelo WhatsApp: ao finalizar, você envia o pedido ao nosso atendimento e recebe a chave Pix ou o link do cartão. Nada é cobrado antes disso.</p>
           </fieldset>
         </div>
 
@@ -123,8 +123,8 @@ export default function Checkout() {
           </ul>
           <CouponBox /><Totals />
           {method === 'pix' && <p className="text-sm text-green-400 flex justify-between"><span>Total no Pix (-{STORE.pixDiscount * 100}%)</span><b>{brl(pixTotal)}</b></p>}
-          <button disabled={busy} className="btn-gold w-full py-4 text-sm">{busy ? 'Processando…' : 'Finalizar compra'}</button>
-          <p className="text-[11px] text-white/40 text-center">Ambiente seguro • Seus dados não são compartilhados</p>
+          <button disabled={busy} className="btn-gold w-full py-4 text-sm">{busy ? 'Registrando…' : 'Finalizar pedido'}</button>
+          <p className="text-[11px] text-white/40 text-center">Você só paga depois de confirmar o pedido com o atendimento</p>
         </aside>
       </form>
     </div>

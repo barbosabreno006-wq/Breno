@@ -106,7 +106,7 @@ export default function Home() {
 
       <div className="border-y border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid sm:grid-cols-3 gap-6">
-          {[[Award, 'Produtos originais', 'Curadoria de casas orientais reconhecidas.'], [Lock, 'Pagamento seguro', 'Pix, cartão e Mercado Pago.'], [Truck, 'Entrega para todo o Brasil', `Frete grátis acima de R$ ${STORE.freeShippingFrom}.`]].map(([I, t, d]) => (
+          {[[Award, 'Produtos originais', 'Curadoria de casas orientais reconhecidas.'], [Lock, 'Pagamento seguro', 'Pix ou cartão, combinados com nosso atendimento.'], [Truck, 'Entrega para todo o Brasil', `Frete grátis acima de R$ ${STORE.freeShippingFrom}.`]].map(([I, t, d]) => (
             <div key={t} className="flex items-center gap-4 justify-center sm:justify-start"><span className="text-gold border border-gold/40 p-3 rounded-full"><I /></span><div><p className="font-semibold text-sm">{t}</p><p className="text-xs text-white/60">{d}</p></div></div>
           ))}
         </div>
