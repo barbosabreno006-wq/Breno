@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-ink text-white font-sans antialiased; }
+  ::selection { background: #c9a24b; color: #000; }
+}
+@layer components {
+  .btn-gold { @apply inline-flex items-center justify-center bg-gradient-to-r from-gold-dark via-gold to-gold-light text-ink font-semibold uppercase tracking-[.15em] px-5 py-3 text-xs transition-all duration-300 hover:brightness-110 hover:shadow-[0_0_25px_rgba(201,162,75,.45)] active:scale-[.98] disabled:opacity-50; }
+  .btn-outline { @apply inline-flex items-center justify-center border border-gold text-gold uppercase tracking-[.15em] px-5 py-3 text-xs transition-all duration-300 hover:bg-gold hover:text-ink active:scale-[.98]; }
+  .field { @apply bg-ink-700 border border-white/15 px-3 py-3 text-sm outline-none transition focus:border-gold placeholder:text-white/30 w-full; }
+  .field.err { @apply border-red-500; }
+}
+.gold-text { background: linear-gradient(90deg,#9a762a,#f0d78c,#c9a24b,#f0d78c,#9a762a); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; }
