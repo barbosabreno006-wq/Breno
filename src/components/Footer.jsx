@@ -8,7 +8,7 @@ export default function Footer() {
   const [email, setEmail] = useState('')
   const [done, setDone] = useState(false)
   return (
-    <footer className="bg-ink-900 border-t border-gold/30 mt-10">
+    <footer className="theme-dark bg-ink text-white border-t border-gold/30 mt-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid gap-10 md:grid-cols-4">
         <div className="space-y-4"><Logo className="items-start" />
           <p className="text-sm text-white/60 leading-relaxed">Perfumaria árabe de luxo. Fragrâncias intensas, marcantes e inesquecíveis, entregues para todo o Brasil.</p></div>

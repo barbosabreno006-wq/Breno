@@ -3,8 +3,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: '#0a0a0a', 900: '#0d0d0d', 800: '#141414', 700: '#1c1c1c', 600: '#262626' },
-        gold: { DEFAULT: '#c9a24b', light: '#e6c878', dark: '#9a762a' },
+        white: 'rgb(var(--fg) / <alpha-value>)',
+        ink: { DEFAULT: 'rgb(var(--bg) / <alpha-value>)', 900: 'rgb(var(--bg9) / <alpha-value>)', 800: 'rgb(var(--bg8) / <alpha-value>)', 700: 'rgb(var(--bg7) / <alpha-value>)', 600: 'rgb(var(--bg6) / <alpha-value>)' },
+        gold: { DEFAULT: '#9a7a22', light: '#c9a24b', dark: '#7d6120' },
       },
       fontFamily: {
         serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],

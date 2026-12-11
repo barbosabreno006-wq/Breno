@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useStore } from '../context/StoreContext'
 import { Bag, Close, Heart, Menu, Search } from './Icons'
@@ -16,9 +16,30 @@ const links = [
 export function Logo({ className = '' }) {
   return (
     <Link to="/" className={`flex flex-col items-center leading-none ${className}`} aria-label={STORE.name}>
-      <span className="font-serif text-2xl sm:text-3xl tracking-[.25em] text-gold-light uppercase">Arabian</span>
-      <span className="text-[9px] sm:text-[10px] tracking-[.6em] text-white/70 uppercase mt-1">Essence</span>
+      <svg viewBox="0 0 40 16" width="34" height="14" fill="none" stroke="currentColor" strokeWidth="1.3" className="text-gold mb-1"><path d="M3 14l3-10 7 6 7-8 7 8 7-6 3 10z" strokeLinejoin="round" /><path d="M3 14h34" /></svg>
+      <span className="font-serif font-semibold text-2xl sm:text-3xl tracking-[.22em] text-white uppercase">Arabian</span>
+      <span className="text-[9px] sm:text-[10px] tracking-[.6em] text-gold uppercase mt-1 pl-[.6em]">Essence</span>
     </Link>
+  )
+}
+
+const messages = [
+  `Frete grátis acima de R$ ${STORE.freeShippingFrom}`,
+  `${STORE.pixDiscount * 100}% de desconto pagando no Pix`,
+  `Cupom BEMVINDO10: 10% off na primeira compra`,
+  `Parcele em até ${STORE.maxInstallments}x no cartão`,
+]
+
+function Announcement() {
+  const [i, setI] = useState(0)
+  useEffect(() => { const t = setInterval(() => setI((v) => (v + 1) % messages.length), 4000); return () => clearInterval(t) }, [])
+  const step = (d) => setI((v) => (v + d + messages.length) % messages.length)
+  return (
+    <div className="bg-black text-[#fff] flex items-center justify-between px-2">
+      <button onClick={() => step(-1)} className="p-2 text-lg" aria-label="Anterior">‹</button>
+      <p key={i} className="animate-fadeUp text-xs sm:text-sm font-bold tracking-wide uppercase text-center py-3">{messages[i]}</p>
+      <button onClick={() => step(1)} className="p-2 text-lg" aria-label="Próximo">›</button>
+    </div>
   )
 }
 
@@ -26,11 +47,9 @@ export default function Header() {
   const [open, setOpen] = useState(false)
   const { count, favorites, setCartOpen, setSearchOpen } = useStore()
   return (
-    <header className="sticky top-0 z-40 bg-ink/90 backdrop-blur border-b border-gold/20">
-      <div className="bg-gold text-ink text-[10px] sm:text-xs text-center py-1.5 tracking-widest uppercase font-medium">
-        Frete grátis acima de R$ {STORE.freeShippingFrom} • 5% off no Pix
-      </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 bg-ink/95 backdrop-blur border-b border-white/10">
+      <Announcement />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 sm:h-24 flex items-center justify-between gap-4">
         <button className="lg:hidden p-2 -ml-2 text-gold" onClick={() => setOpen(true)} aria-label="Abrir menu"><Menu /></button>
         <nav className="hidden lg:flex gap-7 text-[11px] tracking-[.2em] uppercase flex-1">
           {links.slice(0, 3).map(([to, l]) => <Link key={to} to={to} className="hover:text-gold transition relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 hover:after:w-full after:bg-gold after:transition-all">{l}</Link>)}
@@ -42,10 +61,10 @@ export default function Header() {
           </nav>
           <button onClick={() => setSearchOpen(true)} className="p-2 hover:text-gold transition" aria-label="Pesquisar"><Search /></button>
           <NavLink to="/favoritos" className="p-2 hover:text-gold transition relative hidden sm:block" aria-label="Favoritos">
-            <Heart />{favorites.length > 0 && <span className="absolute top-0 right-0 bg-gold text-ink text-[10px] h-4 min-w-4 px-1 rounded-full grid place-items-center font-semibold">{favorites.length}</span>}
+            <Heart />{favorites.length > 0 && <span className="absolute top-0 right-0 bg-gold text-[#fff] text-[10px] h-4 min-w-4 px-1 rounded-full grid place-items-center font-semibold">{favorites.length}</span>}
           </NavLink>
           <button onClick={() => setCartOpen(true)} className="p-2 hover:text-gold transition relative" aria-label="Carrinho">
-            <Bag />{count > 0 && <span className="absolute top-0 right-0 bg-gold text-ink text-[10px] h-4 min-w-4 px-1 rounded-full grid place-items-center font-semibold">{count}</span>}
+            <Bag />{count > 0 && <span className="absolute top-0 right-0 bg-gold text-[#fff] text-[10px] h-4 min-w-4 px-1 rounded-full grid place-items-center font-semibold">{count}</span>}
           </button>
         </div>
       </div>
