@@ -58,6 +58,21 @@ Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
     Path(destino).write_text(cab + "\n".join(linhas) + "\n", encoding="utf-8")
 
 
+def legendas_whisper(voz, destino, max_palavras=4):
+    """Legendas sincronizadas palavra a palavra (pip install faster-whisper)."""
+    from faster_whisper import WhisperModel
+    segs, _ = WhisperModel("small", compute_type="int8").transcribe(str(voz), language="pt", word_timestamps=True)
+    pal = [w for sg in segs for w in sg.words]
+    linhas = []
+    for i in range(0, len(pal), max_palavras):
+        g = pal[i:i + max_palavras]
+        fim = pal[i + max_palavras].start if i + max_palavras < len(pal) else g[-1].end
+        txt = " ".join(w.word.strip() for w in g).upper()
+        linhas.append(f"Dialogue: 0,{tempo_ass(g[0].start)},{tempo_ass(fim)},Default,,0,0,0,,{txt}")
+    base = Path(destino).read_text(encoding="utf-8").split("[Events]")[0]
+    Path(destino).write_text(base + "[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n" + "\n".join(linhas) + "\n", encoding="utf-8")
+
+
 def clipe(arq, dur, saida):
     """Converte uma imagem/vídeo em clipe vertical de `dur` segundos."""
     ajuste = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
@@ -79,6 +94,7 @@ def main():
     ap.add_argument("pasta")
     ap.add_argument("--musica")
     ap.add_argument("--saida")
+    ap.add_argument("--whisper", action="store_true", help="sincroniza legendas pela transcrição da voz")
     a = ap.parse_args()
 
     pasta = Path(a.pasta)
@@ -106,6 +122,8 @@ def main():
             i += 1
         (tmp / "lista.txt").write_text("\n".join(lista))
         gerar_legendas(re.sub(r"\s+", " ", roteiro).strip(), duracao(voz), tmp / "leg.ass")
+        if a.whisper:
+            legendas_whisper(voz, tmp / "leg.ass")
 
         entradas = ["-f", "concat", "-safe", "0", "-i", str(tmp / "lista.txt"), "-i", str(voz)]
         if a.musica:
